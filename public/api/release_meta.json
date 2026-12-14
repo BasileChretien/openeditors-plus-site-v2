@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "version": "6.4.0",
-  "data_version": "2026.91",
-  "release_date": "2026-11-26",
-  "exported_at": "2026-11-25T03:46:30+00:00",
+  "version": "6.5.0",
+  "data_version": "2026.92",
+  "release_date": "2026-12-15",
+  "exported_at": "2026-12-14T04:01:38+00:00",
   "row_count": 920311,
-  "column_count": 87,
-  "unique_editors": 722087,
+  "column_count": 88,
+  "unique_editors": 677261,
   "journal_count": 15133,
   "publisher_count": 48,
   "country_count": 201,
@@ -15,13 +15,13 @@
   "files": {
     "csv": {
       "name": "openeditors_plus_2026.csv",
-      "bytes": 912221443,
-      "sha256": "e01b69edea10de5f6495a4c48fa9743e7c1d5f299e66c9ea2bfbc7fc3a109b2e"
+      "bytes": 913214955,
+      "sha256": "bd5b7daf7fda7ea77ede7bba32805a21bdf61b7ade1b40897c94731b9e0f69c0"
     },
     "parquet": {
       "name": "openeditors_plus_2026.parquet",
-      "bytes": 97318517,
-      "sha256": "047dd23da72a442b088d1dbef66e47d18df02a55485f254eed4837d3f4c23a43"
+      "bytes": 97340451,
+      "sha256": "28cac13051621ac463c13abba0ed7c9e9d7d613ed04d31a3d55710c0a6ee99a1"
     }
   }
 }

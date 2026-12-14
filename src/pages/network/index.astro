@@ -122,6 +122,9 @@ const roleLabels: Record<string, string> = {
         <code class="font-mono">ror_id</code> + lowercased name, otherwise affiliation + lowercased name) so
         that one real person serving multiple boards collapses to one entry and
         different people sharing a name at different institutions stay separate.
+        Keys at one ROR organization whose names are forms of one name (initials,
+        a middle name, a spelling) are linked into one editor, as
+        <code class="font-mono">editor_key_link</code> records.
         Seats are distinct
         (<code class="font-mono">editor</code>, <code class="font-mono">journal</code>) pairs.
       </p>
