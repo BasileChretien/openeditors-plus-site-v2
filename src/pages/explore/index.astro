@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import summary from "../../../public/api/summary.json";
 import { atLeast, thousandsAtLeast } from "../../lib/figures";
 import { slugify } from "../../lib/slugify";
+import { parquetColumnsMissing } from "../../lib/parquet";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,13 @@ const parquetBytes = readFileSync(parquetPath);
 const parquetHash = createHash("sha1").update(parquetBytes).digest("hex").slice(0, 10);
 // The size the loading message quotes, from the file this build serves.
 const parquetMB = Math.round(parquetBytes.length / 1_000_000);
+// The filtered map counts editors with multi_editor_id (queryFilteredMapPoints);
+// a file without it would break the map in the browser, so the build stops.
+const missingColumns = parquetColumnsMissing(parquetBytes, ["multi_editor_id"]);
+if (missingColumns.length) {
+  throw new Error(`public/data/editors.parquet has no ${missingColumns.join(", ")} column: `
+    + "write it with the data repo's scripts/build_release.py (write_site_parquet)");
+}
 ---
 
 <Base title="Explore — Open Editors Plus" path="explore" description="Interactive dashboard: explore editorial board composition with maps, charts, and a searchable table.">
@@ -648,6 +656,15 @@ const parquetMB = Math.round(parquetBytes.length / 1_000_000);
     // state) recorded most often there, ties alphabetical, and an empty
     // city when no record at the point has one. Rows without a country or
     // with a missing, non-finite or zero coordinate are not drawn.
+    //
+    // Editors are counted by editor_key, as map.json counts them, not by
+    // name: one person printed under several name forms is one editor, and
+    // two people sharing a name are two. The parquet carries no editor_key
+    // (too large for the browser) but multi_editor_id, written by the data
+    // repo's build_release.py (scripts/explore_editor_ids.py): a number for
+    // an editor holding two positions or more, NULL for an editor holding
+    // one, who is distinct from every other row. So the editors among any
+    // rows are COUNT(DISTINCT multi_editor_id) plus the NULL rows.
     async function queryFilteredMapPoints() {
       if (!conn) return null;
       const where = buildWhere();
@@ -662,12 +679,13 @@ const parquetMB = Math.round(parquetBytes.length / 1_000_000);
       const sql = `
         WITH geo AS (
           SELECT ror_country AS country, latitude AS lat, longitude AS lon,
-                 ror_city AS city, COALESCE(ror_state, '') AS state, editor
+                 ror_city AS city, COALESCE(ror_state, '') AS state, multi_editor_id
           FROM editors
           ${whereGeo}
         ),
         pts AS (
-          SELECT country, lat, lon, COUNT(*) AS records, COUNT(DISTINCT editor) AS editors
+          SELECT country, lat, lon, COUNT(*) AS records,
+                 COUNT(DISTINCT multi_editor_id) + COUNT(*) - COUNT(multi_editor_id) AS editors
           FROM geo
           GROUP BY country, lat, lon
         ),
