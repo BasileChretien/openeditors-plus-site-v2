@@ -3,7 +3,7 @@ import Base from "../../layouts/Base.astro";
 import summary from "../../../public/api/summary.json";
 import { atLeast, thousandsAtLeast } from "../../lib/figures";
 import { slugify } from "../../lib/slugify";
-import { parquetColumnsMissing } from "../../lib/parquet";
+import { EXPLORE_PARQUET_COLUMNS, parquetColumnsMissing } from "../../lib/parquet";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,7 @@ const parquetHash = createHash("sha1").update(parquetBytes).digest("hex").slice(
 const parquetMB = Math.round(parquetBytes.length / 1_000_000);
 // The filtered map counts editors with multi_editor_id (queryFilteredMapPoints);
 // a file without it would break the map in the browser, so the build stops.
-const missingColumns = parquetColumnsMissing(parquetBytes, ["multi_editor_id"]);
+const missingColumns = parquetColumnsMissing(parquetBytes, EXPLORE_PARQUET_COLUMNS);
 if (missingColumns.length) {
   throw new Error(`public/data/editors.parquet has no ${missingColumns.join(", ")} column: `
     + "write it with the data repo's scripts/build_release.py (write_site_parquet)");
