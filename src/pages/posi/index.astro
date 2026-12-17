@@ -231,7 +231,7 @@ const groups: { id: string; name: string; principles: Principle[] }[] = [
         id: "interoperability",
         name: "Prioritise interoperability and open standards to ensure continuity and resilience",
         status: "met",
-        now: "Records use open identifiers (ROR, ORCID, ISSN-L, OpenAlex IDs, DOI) and open formats (CSV and Parquet), and the codebook documents every column.",
+        now: "Records use open identifiers (ROR, ORCID, ISSN-L, OpenAlex IDs), each release has a DOI, the data come in open formats (CSV and Parquet), and the codebook documents every column.",
         links: [{ href: "/codebook", label: "Codebook" }],
       },
     ],
@@ -334,8 +334,8 @@ const isExternal = (href: string) => href.startsWith("http");
 
       {notYetNames.length > 0 && (
         <p class="text-sm text-text-secondary mt-6">
-          The principles not yet met ({listJoin.format(notYetNames)}) depend on the steering committee and
-          the legal structure: they are the first things to put in place.
+          The principles marked {STATUS.notYet.label} ({listJoin.format(notYetNames)}) depend on the steering
+          committee and the legal structure: they are the first things to put in place.
         </p>
       )}
     </section>
