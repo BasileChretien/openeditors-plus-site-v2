@@ -1,0 +1,391 @@
+---
+import Base from "../../layouts/Base.astro";
+import ContactEmail from "../../components/ContactEmail.astro";
+import { ARTICLE_URL } from "../../lib/article";
+
+// Self-assessment against the Principles of Open Scholarly Infrastructure.
+// Review it at each release: update the statuses, the text and the date below.
+const POSI_VERSION = "2.0";
+const POSI_VERSION_DATE = "October 2025";
+const assessedOn = "17 December 2026";
+
+const POSI_URL = "https://openscholarlyinfrastructure.org/";
+const SITE_CODE_URL = "https://github.com/BasileChretien/openeditors-plus-site-v2";
+
+type StatusKey = "met" | "partly" | "notYet" | "notMet" | "na";
+
+// The label carries the status; the colour and the symbol only repeat it.
+// Each symbol is drawn in a 24-unit box; a path with `fill` is filled.
+interface SymbolPath {
+  d: string;
+  fill?: boolean;
+}
+
+const STATUS: Record<StatusKey, { label: string; meaning: string; badge: string; symbol: SymbolPath[] }> = {
+  met: {
+    label: "Met",
+    meaning: "the principle is met today.",
+    badge: "bg-emerald-50 text-emerald-800 border-emerald-300",
+    symbol: [{ d: "M5 12.5l4.5 4.5L19 7.5" }],
+  },
+  partly: {
+    label: "Partly met",
+    meaning: "work has started; the principle is not yet met.",
+    badge: "bg-amber-50 text-amber-900 border-amber-300",
+    symbol: [{ d: "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z" }, { d: "M12 4a8 8 0 0 1 0 16z", fill: true }],
+  },
+  notYet: {
+    label: "Not yet",
+    meaning: "not in place yet; the next step is planned.",
+    badge: "bg-sky-50 text-sky-900 border-sky-300",
+    symbol: [{ d: "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z" }],
+  },
+  notMet: {
+    label: "Not met",
+    meaning: "the project does not meet the principle.",
+    badge: "bg-rose-50 text-rose-800 border-rose-300",
+    symbol: [{ d: "M7 7l10 10M17 7L7 17" }],
+  },
+  na: {
+    label: "Not applicable",
+    meaning: "the project has no legal structure or budget to date.",
+    badge: "bg-slate-100 text-slate-700 border-slate-300",
+    symbol: [{ d: "M6 12h12" }],
+  },
+};
+const STATUS_ORDER: StatusKey[] = ["met", "partly", "notYet", "notMet", "na"];
+
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Principle {
+  id: string;
+  name: string;
+  status: StatusKey;
+  now: string;
+  next?: string;
+  links?: Link[];
+}
+
+const methodology: Link = { href: "/methodology", label: "Methodology" };
+const releaseNotes: Link = { href: "/release-notes", label: "Release notes" };
+const corrections: Link = { href: "/corrections", label: "Corrections & data rights" };
+const privacy: Link = { href: "/privacy", label: "Privacy & data protection" };
+
+// Principle names as POSI 2.0 words them, in its order.
+const groups: { id: string; name: string; principles: Principle[] }[] = [
+  {
+    id: "governance",
+    name: "Governance",
+    principles: [
+      {
+        id: "coverage",
+        name: "Coverage across the scholarly enterprise",
+        status: "partly",
+        now: "Journals of every discipline and every country are collected, and none is excluded. Journals outside the large publishers, such as diamond open access journals and journals in the humanities and social sciences, are poorly covered.",
+        next: "The 2027 collection targets these journals.",
+      },
+      {
+        id: "stakeholder-governed",
+        name: "Stakeholder governed",
+        status: "partly",
+        now: "The project is run by one person. A steering committee of user institutions is being formed.",
+        next: "Set up the steering committee, to guide the development of the dataset and ensure its continuity.",
+      },
+      {
+        id: "non-discriminatory-participation",
+        name: "Non-discriminatory participation or membership",
+        status: "partly",
+        now: "Anyone can use the data, free of charge and without registering. Any user institution will be able to join the steering committee.",
+        next: "Write the membership rules.",
+      },
+      {
+        id: "transparent-governance",
+        name: "Transparent governance",
+        status: "partly",
+        now: "The method, the release notes and the corrections are public.",
+        next: "Publish the decisions of the steering committee.",
+        links: [methodology, releaseNotes, corrections],
+      },
+      {
+        id: "cannot-lobby",
+        name: "Cannot lobby",
+        status: "met",
+        now: "Open Editors Plus does no lobbying.",
+      },
+      {
+        id: "living-will",
+        name: "Living will",
+        status: "notYet",
+        now: "The data would outlive the project, since every release is deposited on Zenodo under CC0, but there is no written plan.",
+        next: "Write the plan: transfer of the data and the code to another organisation, or an orderly wind-down.",
+      },
+      {
+        id: "regular-review",
+        name: "Regular review of purpose and community value",
+        status: "notYet",
+        now: "The purpose and value of the project have not yet been reviewed.",
+        next: "Hold a yearly review with the steering committee, at each collection.",
+      },
+    ],
+  },
+  {
+    id: "sustainability",
+    name: "Sustainability",
+    principles: [
+      {
+        id: "transparent-operations",
+        name: "Transparent operations",
+        status: "partly",
+        now: "The method, the codebook, the release notes and the privacy notice are public.",
+        next: "Publish the costs and the roadmap every year.",
+        links: [methodology, { href: "/codebook", label: "Codebook" }, releaseNotes, privacy],
+      },
+      {
+        id: "time-limited-funds",
+        name: "Time-limited funds are used only for time-limited activities",
+        status: "na",
+        now: "The project has no funding to date.",
+        next: "Any one-off funding will go to a project with an end date, such as the 2027 collection.",
+      },
+      {
+        id: "goal-to-generate-surplus",
+        name: "Goal to generate surplus",
+        status: "na",
+        now: "The project has no legal structure or budget yet.",
+      },
+      {
+        id: "financial-reserves",
+        name: "Establish and maintain financial reserves guided by policy",
+        status: "na",
+        now: "The project has no legal structure or budget yet.",
+        next: "A reserve policy will be written into the statutes of the association.",
+      },
+      {
+        id: "mission-consistent-revenue",
+        name: "Mission-consistent revenue generation",
+        status: "met",
+        now: "The only revenue envisaged is institutional support and donations.",
+      },
+      {
+        id: "revenue-from-services",
+        name: "Revenue generated from services, not data",
+        status: "met",
+        now: "The data are released under CC0, with no paid access and no restricted offer.",
+      },
+      {
+        id: "volunteer-labour",
+        name: "Volunteer labour",
+        status: "partly",
+        now: "The project relies on volunteer work. Users who send corrections are credited in the release notes.",
+        links: [releaseNotes],
+      },
+      {
+        id: "transition-planning",
+        name: "Transition planning",
+        status: "notYet",
+        now: "Only one person knows the processing pipeline.",
+        next: "Document the collection procedure and bring in a second maintainer.",
+      },
+    ],
+  },
+  {
+    id: "insurance",
+    name: "Insurance",
+    principles: [
+      {
+        id: "open-source",
+        name: "Open source",
+        status: "notMet",
+        now: "The code of this website is public, under CC0. The code that collects and enriches the data is not public. The method is documented in the data paper, on the methodology page and in the release notes, and the data it produces are released under CC0.",
+        links: [
+          { href: SITE_CODE_URL, label: "Website code (GitHub)" },
+          { href: ARTICLE_URL, label: "Data paper" },
+          methodology,
+          releaseNotes,
+        ],
+      },
+      {
+        id: "open-and-secure-data",
+        name: "Ensure open and secure data accessibility within legal and ethical constraints",
+        status: "met",
+        now: "The data are released under CC0. The privacy notice is public, and anyone listed can have their record corrected, object to its processing or have it removed, on request.",
+        links: [privacy, corrections],
+      },
+      {
+        id: "available-and-preserved",
+        name: "Available and preserved",
+        status: "met",
+        now: "Every release of the data is deposited on Zenodo with a DOI, together with its documentation.",
+        links: [{ href: "/download", label: "Download and version history" }],
+      },
+      {
+        id: "patent-non-assertion",
+        name: "Patent non-assertion",
+        status: "met",
+        now: "The project holds no patents and undertakes not to assert any.",
+      },
+      {
+        id: "interoperability",
+        name: "Prioritise interoperability and open standards to ensure continuity and resilience",
+        status: "met",
+        now: "Records use open identifiers (ROR, ORCID, ISSN-L, OpenAlex IDs, DOI) and open formats (CSV and Parquet), and the codebook documents every column.",
+        links: [{ href: "/codebook", label: "Codebook" }],
+      },
+    ],
+  },
+];
+
+const allPrinciples = groups.flatMap((g) => g.principles);
+const ids = allPrinciples.map((p) => p.id);
+if (new Set(ids).size !== ids.length) throw new Error("posi: duplicate principle id");
+
+const counts = STATUS_ORDER.map((key) => ({
+  key,
+  n: allPrinciples.filter((p) => p.status === key).length,
+}));
+const notYetNames = allPrinciples
+  .filter((p) => p.status === "notYet")
+  .map((p) => p.name.toLowerCase());
+const listJoin = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<Base
+  title="POSI Self-Assessment — Open Editors Plus"
+  path="posi"
+  description="Open Editors Plus assessed against the Principles of Open Scholarly Infrastructure (POSI 2.0): governance, sustainability and insurance, principle by principle, with the next steps."
+  breadcrumbs={[{ name: "POSI self-assessment", url: "posi" }]}
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-4">POSI self-assessment</h1>
+    <p class="text-text-secondary text-lg mb-4">
+      The <a href={POSI_URL} class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Principles of Open Scholarly Infrastructure</a>
+      (POSI) are commitments that services for research can make about how they are governed, how they
+      are funded and how the community is protected if they stop. They are grouped under three headings:
+      governance, sustainability and insurance.
+    </p>
+    <p class="text-text-secondary mb-3">
+      This page assesses Open Editors Plus against the {allPrinciples.length} principles of POSI version
+      {POSI_VERSION} ({POSI_VERSION_DATE}). It is a self-assessment: no one outside the project has
+      audited it.
+    </p>
+    <p class="text-xs text-text-muted mb-10">Assessed on {assessedOn}. Updated at each release of the dataset.</p>
+
+    <!-- Where the project stands -->
+    <section class="rounded-lg border border-brand-300 bg-brand-50 p-5 mb-12" aria-labelledby="where-we-stand">
+      <h2 id="where-we-stand" class="font-bold text-brand-950 mb-2">Where the project stands</h2>
+      <p class="text-sm text-text-primary leading-relaxed">
+        Open Editors Plus is run by one person, on a volunteer basis, and has no funding. A steering
+        committee of user institutions is being formed. A non-profit association (under the French law of
+        1901) will be created to receive funding once funding is confirmed. Several of the principles below
+        depend on that committee and that association.
+      </p>
+    </section>
+
+    <!-- Summary -->
+    <section class="mb-14" aria-labelledby="summary">
+      <h2 id="summary" class="scroll-mt-24 text-2xl font-bold mb-4">Summary</h2>
+
+      <ul class="flex flex-wrap gap-2 mb-4" aria-label="Number of principles by status">
+        {counts.map((c) => (
+          <li class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium ${STATUS[c.key].badge}`}>
+            <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {STATUS[c.key].symbol.map((sp) => <path d={sp.d} fill={sp.fill ? "currentColor" : "none"} />)}
+            </svg>
+            <span class="tabular-nums">{c.n}</span> {STATUS[c.key].label.toLowerCase()}
+          </li>
+        ))}
+      </ul>
+
+      <dl class="text-sm text-text-secondary mb-8 space-y-1">
+        {STATUS_ORDER.map((key) => (
+          <div>
+            <dt class="inline font-semibold text-text-primary">{STATUS[key].label}:</dt>
+            <dd class="inline">{STATUS[key].meaning}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="space-y-6">
+        {groups.map((g) => (
+          <div>
+            <h3 class="font-semibold text-sm text-text-muted uppercase tracking-wide mb-2">
+              <a href={`#${g.id}`} class="hover:text-brand-700">{g.name}</a>
+            </h3>
+            <ul class="divide-y divide-border border border-border rounded-lg">
+              {g.principles.map((p) => (
+                <li class="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <a href={`#${p.id}`} class="text-sm text-text-primary hover:text-brand-700 hover:underline">{p.name}</a>
+                  <span class={`inline-flex items-center gap-1.5 flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS[p.status].badge}`}>
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      {STATUS[p.status].symbol.map((sp) => <path d={sp.d} fill={sp.fill ? "currentColor" : "none"} />)}
+                    </svg>
+                    {STATUS[p.status].label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      {notYetNames.length > 0 && (
+        <p class="text-sm text-text-secondary mt-6">
+          The principles not yet met ({listJoin.format(notYetNames)}) depend on the steering committee and
+          the legal structure: they are the first things to put in place.
+        </p>
+      )}
+    </section>
+
+    <!-- One block per principle -->
+    {groups.map((g) => (
+      <section class="mb-12" aria-labelledby={g.id}>
+        <h2 id={g.id} class="scroll-mt-24 text-2xl font-bold mb-6">{g.name}</h2>
+        <div class="space-y-5">
+          {g.principles.map((p) => (
+            <article id={p.id} class="scroll-mt-24 rounded-lg border border-border bg-surface-dim p-5" aria-labelledby={`${p.id}-name`}>
+              <div class="flex items-start justify-between gap-4 flex-wrap mb-3">
+                <h3 id={`${p.id}-name`} class="font-bold text-lg leading-snug">{p.name}</h3>
+                <span class={`inline-flex items-center gap-1.5 flex-shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${STATUS[p.status].badge}`}>
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    {STATUS[p.status].symbol.map((sp) => <path d={sp.d} fill={sp.fill ? "currentColor" : "none"} />)}
+                  </svg>
+                  <span class="sr-only">Status: </span>{STATUS[p.status].label}
+                </span>
+              </div>
+              <p class="text-sm text-text-secondary leading-relaxed">{p.now}</p>
+              {p.next && (
+                <p class="text-sm text-text-secondary leading-relaxed mt-2">
+                  <strong class="text-text-primary">Next step:</strong> {p.next}
+                </p>
+              )}
+              {p.links && (
+                <p class="text-xs text-text-muted mt-3">
+                  See:{" "}
+                  {p.links.map((l, i) => (
+                    <>
+                      {i > 0 && " · "}
+                      {isExternal(l.href) ? (
+                        <a href={l.href} class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">{l.label}</a>
+                      ) : (
+                        <a href={l.href} class="text-brand-600 hover:underline">{l.label}</a>
+                      )}
+                    </>
+                  ))}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="text-sm text-text-secondary">
+      Comments on this assessment are welcome:
+      <ContactEmail subject="Open Editors Plus — POSI self-assessment" />.
+    </p>
+  </div>
+</Base>
